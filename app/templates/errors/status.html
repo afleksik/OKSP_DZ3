@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ title }}{% endblock %}
+{% block crumb %}Служебное сообщение{% endblock %}
+{% macro panel() %}
+<section class="error-panel">
+  <div class="error-code">{{ code }}</div>
+  <div class="error-copy">
+    <div class="eyebrow">Операция не выполнена</div>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      {% if current_account %}
+      <a class="button" href="{{ url_for('visits.journal') }}">Вернуться в журнал</a>
+      <a class="button button-ghost" href="{{ url_for('visits.intake') }}">Оформить талон</a>
+      {% else %}
+      <a class="button" href="{{ url_for('auth.sign_in') }}">Перейти ко входу</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+{% block content %}{{ panel() }}{% endblock %}
+{% block guest %}{{ panel() }}{% endblock %}

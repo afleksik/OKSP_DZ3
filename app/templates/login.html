@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block guest %}
+<div class="auth-shell">
+  <section class="auth-brand">
+    <div class="auth-brand-top">
+      <span class="brand-mark brand-mark-light">+</span>
+      <span class="auth-brand-name">ЛАНЦЕТ</span>
+    </div>
+    <div class="auth-brand-copy">
+      <p class="auth-kicker">Служебный портал · {{ clinic.year }}</p>
+      <h1>Расписание,<br>которое держит<br>ритм смены.</h1>
+      <p>Окна специалистов, талоны пациентов и нагрузка отделений — в одном рабочем контуре. Без бумажных журналов и повторных звонков.</p>
+    </div>
+    <div class="auth-brand-bottom">
+      <div><strong>10</strong><span>направлений</span></div>
+      <div><strong>20</strong><span>услуг</span></div>
+      <div><strong>1</strong><span>смена</span></div>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <div class="eyebrow">Вход для сотрудников</div>
+    <h2>Откройте смену</h2>
+    <p class="auth-lead">Используйте служебную учётную запись. После входа откроется журнал приёмов текущего отделения.</p>
+
+    {% if error %}
+    <div class="alert alert-bad" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('auth.sign_in_submit') }}" class="auth-form">
+      <label class="field">
+        <span>Логин</span>
+        <input name="login" value="{{ login_value or 'registrar' }}" autocomplete="username" required autofocus>
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input name="password" type="password" value="portal" autocomplete="current-password" required>
+      </label>
+      <button class="button button-wide" type="submit">Войти в портал <span>→</span></button>
+    </form>
+
+    <div class="auth-hint">
+      <div class="auth-hint-title">Учётные записи стенда</div>
+      <div class="hint-row"><code>registrar</code><span>регистратор</span></div>
+      <div class="hint-row"><code>doctor</code><span>врач</span></div>
+      <div class="hint-row"><code>admin</code><span>администратор</span></div>
+      <div class="hint-row"><code>portal</code><span>пароль для всех</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+bind = "0.0.0.0:8000"
+workers = 1
+threads = 8
+worker_class = "gthread"
+timeout = 60
+graceful_timeout = 30
+accesslog = "-"
+errorlog = "-"
+loglevel = "info"

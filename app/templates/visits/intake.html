@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Новый талон{% endblock %}
+{% block crumb %}Приёмы / новый талон{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">Оформление записи</div>
+    <h1>Новый талон</h1>
+    <p class="page-sub">Выберите услугу и период — портал покажет свободные окна подходящей длительности.</p>
+  </div>
+  <a class="button button-ghost" href="{{ url_for('visits.journal') }}">← В журнал</a>
+</section>
+
+<form class="filter-bar filter-bar-intake" method="get" action="{{ url_for('visits.intake') }}">
+  <label class="field field-wide">
+    <span>Услуга</span>
+    <select name="service_id">
+      <option value="0">Выберите услугу из справочника</option>
+      {% for procedure in procedures %}
+      <option value="{{ procedure.id }}" {% if procedure.id == procedure_id %}selected{% endif %}>
+        {{ procedure.title }} · {{ procedure.minutes }} мин
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>С даты</span>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </label>
+  <label class="field">
+    <span>По дату</span>
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </label>
+  <div class="filter-actions">
+    <button class="button" type="submit">Показать окна</button>
+  </div>
+</form>
+
+{% if notice %}
+<div class="alert alert-bad">{{ notice }}</div>
+{% endif %}
+
+{% if procedure %}
+<div class="procedure-strip">
+  <div>
+    <span class="panel-label">Выбранная услуга</span>
+    <strong>{{ procedure.title }}</strong>
+  </div>
+  <div class="procedure-meta">
+    <span>{{ procedure.field }}</span>
+    <span>{{ procedure.minutes }} мин</span>
+    <span>{{ procedure.price_rub|rub }}</span>
+  </div>
+  <div class="procedure-count">{{ slots|length }} окон</div>
+</div>
+
+<div class="slot-grid">
+  {% for slot in slots %}
+  <article class="slot-card">
+    <div class="slot-top">
+      <div>
+        <span class="slot-date">{{ slot.starts_at|moscow('%d.%m') }}</span>
+        <strong class="slot-time">{{ slot.starts_at|moscow('%H:%M') }}</strong>
+      </div>
+      <span class="slot-duration">{{ slot.minutes }} мин</span>
+    </div>
+    <div class="slot-medic">
+      <strong>{{ slot.full_name }}</strong>
+      <span>{{ slot.field }} · каб. {{ slot.office }}</span>
+    </div>
+    <form method="post" action="{{ url_for('visits.book') }}" class="slot-form">
+      <input type="hidden" name="slot_id" value="{{ slot.id }}">
+      <input type="hidden" name="service_id" value="{{ procedure.id }}">
+      <label class="field">
+        <span>Пациент</span>
+        <input name="patient_name" placeholder="Фамилия Имя Отчество" minlength="2" maxlength="120" required>
+      </label>
+      <button class="button button-small" type="submit">Забронировать</button>
+    </form>
+  </article>
+  {% else %}
+  <div class="empty empty-wide">
+    <strong>Свободных окон в этом периоде нет.</strong>
+    <span>Расширьте период или выберите другую услугу.</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty empty-wide empty-solo">
+  <strong>Сначала выберите услугу.</strong>
+  <span>После этого здесь появятся свободные окна специалистов, которые её оказывают.</span>
+</div>
+{% endif %}
+{% endblock %}

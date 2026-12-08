@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Сводка нагрузки{% endblock %}
+{% block crumb %}Аналитика / сводка{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">Аналитика отделения</div>
+    <h1>Сводка нагрузки</h1>
+    <p class="page-sub">Итоги по талонам за период: доля аннулирований, загрузка специалистов и структура услуг.</p>
+  </div>
+</section>
+
+<form class="filter-bar filter-bar-summary" method="get" action="{{ url_for('analytics.summary') }}">
+  <label class="field">
+    <span>С даты</span>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </label>
+  <label class="field">
+    <span>По дату</span>
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </label>
+  <div class="filter-actions">
+    <button class="button" type="submit">Пересчитать</button>
+    <a class="button button-ghost" href="{{ url_for('analytics.summary') }}">30 дней</a>
+  </div>
+</form>
+
+<section class="kpi-grid">
+  <article class="kpi">
+    <span>Всего талонов</span>
+    <strong>{{ data.total }}</strong>
+    <small>за выбранный период</small>
+  </article>
+  <article class="kpi kpi-ok">
+    <span>Действительных</span>
+    <strong>{{ data.booked }}</strong>
+    <small>остаются в расписании</small>
+  </article>
+  <article class="kpi kpi-bad">
+    <span>Аннулировано</span>
+    <strong>{{ data.cancelled }}</strong>
+    <small>окна освобождены</small>
+  </article>
+  <article class="kpi kpi-accent">
+    <span>Доля отмен</span>
+    <strong>{{ '%.1f'|format(data.share) }}<i>%</i></strong>
+    <small>от всех талонов периода</small>
+  </article>
+</section>
+
+<div class="summary-grid">
+  <section class="panel">
+    <div class="section-head">
+      <h2>Загрузка специалистов</h2>
+      <span class="muted">Первые 50 строк по числу действительных талонов</span>
+    </div>
+    <div class="table-wrap">
+      <table class="ledger ledger-compact">
+        <thead>
+          <tr><th>Специалист</th><th class="right">Окон</th><th class="right">Действ.</th><th class="right">Аннул.</th><th>Загрузка</th></tr>
+        </thead>
+        <tbody>
+          {% for row in data.medics %}
+          {% set load = (100 * row.booked / row.slots_total) if row.slots_total else 0 %}
+          <tr>
+            <td><strong>{{ row.full_name }}</strong><span class="sub">{{ row.field }}</span></td>
+            <td class="right">{{ row.slots_total }}</td>
+            <td class="right">{{ row.booked }}</td>
+            <td class="right">{{ row.cancelled }}</td>
+            <td>
+              <div class="meter"><span style="width: {{ '%.1f'|format(load) }}%"></span></div>
+              <span class="meter-value">{{ '%.1f'|format(load) }}%</span>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5"><div class="empty"><strong>За период данных нет.</strong><span>Измените границы периода.</span></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="summary-side">
+    <section class="panel">
+      <div class="section-head"><h2>Популярные услуги</h2></div>
+      <div class="rank-list">
+        {% for row in data.procedures %}
+        <div class="rank-item">
+          <div class="rank-top">
+            <span class="rank-number">{{ '%02d'|format(loop.index) }}</span>
+            <strong>{{ row.title }}</strong>
+            <span class="rank-value">{{ row.appointments }}</span>
+          </div>
+          <div class="rank-bar"><span style="width: {{ '%.1f'|format(100 * row.appointments / top) }}%"></span></div>
+        </div>
+        {% else %}
+        <div class="empty"><strong>Нет данных.</strong><span>За период не было талонов.</span></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel panel-quiet">
+      <span class="panel-label">Как читать сводку</span>
+      <p>Загрузка считается как отношение действительных талонов к числу окон специалиста за период. Аннулированные талоны в числитель не входят, но окна остаются в знаменателе.</p>
+      <p>Доля отмен показывает, какая часть оформленных талонов была закрыта. Она считается по всем талонам периода, а не только по текущей странице журнала.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

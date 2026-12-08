@@ -1,0 +1,3 @@
+Команда: docker compose exec -T api pytest -q (состояние SLOT_CACHE_ENABLED=1)
+Дата: 2026-12-06
+Результат: 27 passed.

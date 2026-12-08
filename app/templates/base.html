@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ланцет{% endblock %} · служебный портал</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if current_account %}
+<div class="frame">
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('visits.journal') }}">
+      <span class="brand-mark">+</span>
+      <span class="brand-text">
+        <strong>ЛАНЦЕТ</strong>
+        <small>центр амбулаторной помощи</small>
+      </span>
+    </a>
+
+    <div class="rail-section">Рабочее место</div>
+    <nav class="rail-nav">
+      <a href="{{ url_for('visits.journal') }}"
+         class="{% if request.endpoint in ('visits.journal', 'visits.card', 'visits.book', 'visits.cancel') %}is-active{% endif %}">
+        <span class="nav-index">01</span> Журнал приёмов
+      </a>
+      <a href="{{ url_for('visits.intake') }}"
+         class="{% if request.endpoint == 'visits.intake' %}is-active{% endif %}">
+        <span class="nav-index">02</span> Новый талон
+      </a>
+      <a href="{{ url_for('analytics.summary') }}"
+         class="{% if request.endpoint == 'analytics.summary' %}is-active{% endif %}">
+        <span class="nav-index">03</span> Сводка нагрузки
+      </a>
+    </nav>
+
+    <div class="rail-note">
+      <div class="rail-note-title">Смена {{ clinic.year }}</div>
+      <p>Запись открывается на свободные окна. Аннулирование возвращает окно в расписание.</p>
+    </div>
+
+    <div class="rail-user">
+      <div class="avatar">{{ current_account.login[0]|upper }}</div>
+      <div class="rail-user-text">
+        <strong>{{ current_account.title }}</strong>
+        <span>{{ current_account.login }} · {{ role_title }}</span>
+      </div>
+      <form method="post" action="{{ url_for('auth.sign_out') }}">
+        <button class="icon-button" title="Выйти" aria-label="Выйти">↪</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="topline">
+      <div class="crumb">{% block crumb %}Портал{% endblock %}</div>
+      <div class="topline-meta">
+        <span class="today">{{ today.strftime('%d.%m.%Y') }}</span>
+        <span class="dot"></span>
+        <span>{{ current_account.login }}</span>
+      </div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="solo">
+  {% block guest %}{% endblock %}
+</main>
+{% endif %}
+</body>
+</html>

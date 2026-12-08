@@ -1,0 +1,10 @@
+ Container lancet-dz3-prep-api-run-546c44e703f9 Creating 
+ Container lancet-dz3-prep-api-run-546c44e703f9 Created 
+наполнение large: специалистов 200, услуг 20, слотов 200000, записей 80000
+контрольная сумма генератора: dfd02d1fffa1d485fef6fbb1c45f8348
+  accounts                 3
+  medics                 200
+  procedures              20
+  medic_procedures       400
+  time_slots          200000
+  visits               80000

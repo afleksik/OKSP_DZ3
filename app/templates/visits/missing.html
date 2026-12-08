@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Талон не найден{% endblock %}
+{% block crumb %}Приёмы / талон не найден{% endblock %}
+{% block content %}
+<section class="error-panel">
+  <div class="error-code">404</div>
+  <div class="error-copy">
+    <div class="eyebrow">Карточка недоступна</div>
+    <h1>Талон не найден</h1>
+    <p>Запись №{{ visit_id }} отсутствует в базе. Возможно, она была удалена или номер указан неверно.</p>
+    <div class="error-actions">
+      <a class="button" href="{{ url_for('visits.journal') }}">Вернуться в журнал</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

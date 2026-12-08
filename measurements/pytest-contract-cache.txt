@@ -1,0 +1,27 @@
+F..........................                                              [100%]
+=================================== FAILURES ===================================
+_________________ test_cached_and_uncached_html_are_identical __________________
+
+logged = <FlaskClient <Flask 'app'>>
+conn = <psycopg.Connection [IDLE] (host=db user=portal database=lancet_dz3) at 0x7c5e001997c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c5dfeb46fc0>
+
+    def test_cached_and_uncached_html_are_identical(logged, conn, monkeypatch):
+        case = new_case(conn, 'cache-html')
+        slot = new_slot(conn, case['medic_id'], moment(days=7))
+        path = f"/appointments/new?service_id={case['procedure_id']}"
+        try:
+            monkeypatch.setenv('SLOT_CACHE_ENABLED', '0')
+            uncached = logged.get(path)
+            monkeypatch.setenv('SLOT_CACHE_ENABLED', '1'); cache.clear()
+            cold = logged.get(path); warm = logged.get(path)
+            assert uncached.status_code == cold.status_code == warm.status_code == 200
+>           assert uncached.data == cold.data == warm.data
+E           AssertionError: assert b'<!doctype h...ody>\n</html>' == b'<!doctype h...ody>\n</html>'
+E             
+E             At index 2037 diff: b' ' != b'\n'
+E             Use -v to get more diff
+
+tests/test_cache_contract.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cache_contract.py::test_cached_and_uncached_html_are_identical

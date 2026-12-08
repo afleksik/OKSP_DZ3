@@ -1,0 +1,53 @@
+name: lancet-dz3
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: portal
+      POSTGRES_DB: ${DB_NAME:-aleksandr_romanenkov_dz3}
+      TZ: Europe/Moscow
+      PGTZ: Europe/Moscow
+    shm_size: 512mb
+    command: >
+      postgres
+      -c shared_buffers=512MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=128MB
+      -c max_connections=100
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.max=5000
+      -c timezone=Europe/Moscow
+      -c log_min_duration_statement=200
+    ports:
+      - "127.0.0.1:31003:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d ${DB_NAME:-aleksandr_romanenkov_dz3}"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://portal:portal@db:5432/${DB_NAME:-aleksandr_romanenkov_dz3}
+      SEED_DSN: postgresql://portal:portal@db:5432/${DB_NAME:-aleksandr_romanenkov_dz3}
+      DB_SCHEMA: ${DB_SCHEMA:-aleksandr_romanenkov}
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+      PORT_API: "5323"
+      POOL_MIN: ${POOL_MIN:-1}
+      POOL_MAX: ${POOL_MAX:-8}
+      SLOT_CACHE_ENABLED: ${SLOT_CACHE_ENABLED:-1}
+      TZ: Europe/Moscow
+    ports:
+      - "127.0.0.1:${PORT_API:-5323}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

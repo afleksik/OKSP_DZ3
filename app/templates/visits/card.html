@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Талон #{{ item.id }}{% endblock %}
+{% block crumb %}Приёмы / талон #{{ '%05d'|format(item.id) }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">Карточка талона</div>
+    <h1>Талон #{{ '%05d'|format(item.id) }}</h1>
+    <p class="page-sub">Связка пациента, услуги, специалиста и окна расписания.</p>
+  </div>
+  <a class="button button-ghost" href="{{ url_for('visits.journal') }}">← В журнал</a>
+</section>
+
+<div class="detail-grid">
+  <section class="panel panel-main">
+    <div class="panel-head">
+      <div>
+        <span class="panel-label">Пациент</span>
+        <h2>{{ item.patient }}</h2>
+      </div>
+      <span class="pill pill-{{ item.state }}">{{ status_titles[item.state] }}</span>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Услуга</dt><dd>{{ item.title }}<small>{{ item.procedure_minutes }} мин</small></dd></div>
+      <div><dt>Стоимость</dt><dd>{{ item.price_rub|rub }}</dd></div>
+      <div><dt>Специалист</dt><dd>{{ item.full_name }}<small>{{ item.field }}</small></dd></div>
+      <div><dt>Кабинет</dt><dd>{{ item.office }}</dd></div>
+      <div><dt>Окно расписания</dt><dd>{{ item.starts_at|moscow('%d.%m.%Y, %H:%M') }}<small>{{ item.slot_minutes }} мин</small></dd></div>
+      <div><dt>Оформлен</dt><dd>{{ item.booked_at|moscow }}</dd></div>
+      {% if item.revoked_at %}
+      <div class="fact-bad"><dt>Аннулирован</dt><dd>{{ item.revoked_at|moscow }}</dd></div>
+      {% endif %}
+    </dl>
+
+    {% if item.state == 'booked' %}
+    <div class="panel-actions">
+      <form method="post" action="{{ url_for('visits.cancel', visit_id=item.id) }}"
+            onsubmit="return confirm('Аннулировать талон? Окно снова станет доступным для записи.');">
+        <button class="button button-danger" type="submit">Аннулировать талон</button>
+      </form>
+      <span class="muted">Окно вернётся в свободное расписание сразу после аннулирования.</span>
+    </div>
+    {% else %}
+    <div class="notice notice-muted">Талон закрыт. Окно этого приёма снова доступно для бронирования.</div>
+    {% endif %}
+  </section>
+
+  <aside class="detail-side">
+    <section class="panel time-card">
+      <span class="panel-label">Начало приёма</span>
+      <strong class="time-big">{{ item.starts_at|moscow('%H:%M') }}</strong>
+      <span class="time-date">{{ item.starts_at|moscow('%d.%m.%Y') }}</span>
+      <div class="time-rule"></div>
+      <div class="time-meta"><span>Длительность окна</span><strong>{{ item.slot_minutes }} мин</strong></div>
+      <div class="time-meta"><span>Кабинет</span><strong>{{ item.office }}</strong></div>
+    </section>
+    <section class="panel">
+      <span class="panel-label">Специалист</span>
+      <div class="medic-line">
+        <div class="avatar avatar-paper">{{ item.full_name[0] }}</div>
+        <div>
+          <strong>{{ item.full_name }}</strong>
+          <span>{{ item.field }}</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Другие приёмы специалиста в этот день</h2>
+    <span class="muted">До 12 ближайших талонов</span>
+  </div>
+  <div class="timeline">
+    {% for row in related %}
+    <a class="timeline-item" href="{{ url_for('visits.card', visit_id=row.id) }}">
+      <span class="timeline-time">{{ row.starts_at|moscow('%H:%M') }}</span>
+      <span class="timeline-body">
+        <strong>{{ row.patient }}</strong>
+        <small>{{ row.title }}</small>
+      </span>
+      <span class="pill pill-{{ row.state }}">{{ status_titles[row.state] }}</span>
+    </a>
+    {% else %}
+    <div class="empty"><strong>Других приёмов в этот день нет.</strong><span>Специалист свободен после этого окна.</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

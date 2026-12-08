@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.venv/
+build/
+dist/
+*.log
+*.tmp
+.DS_Store
+*.svg
+*.png
+!docs/*.png

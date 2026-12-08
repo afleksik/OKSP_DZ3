@@ -1,0 +1,10 @@
+SET
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+NOTICE:  trigger "invalidate_slot_cache" for relation "visits" does not exist, skipping
+NOTICE:  trigger "invalidate_slot_cache" for relation "time_slots" does not exist, skipping
+NOTICE:  trigger "invalidate_slot_cache" for relation "medics" does not exist, skipping
+NOTICE:  trigger "invalidate_slot_cache" for relation "procedures" does not exist, skipping
+NOTICE:  trigger "invalidate_slot_cache" for relation "medic_procedures" does not exist, skipping
+DO

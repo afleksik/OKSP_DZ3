@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Журнал приёмов{% endblock %}
+{% block crumb %}Приёмы / журнал{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">Операционный журнал</div>
+    <h1>Журнал приёмов</h1>
+    <p class="page-sub">Все талоны отделения, включая аннулированные. Фильтры сохраняются в адресе страницы.</p>
+  </div>
+  <a class="button" href="{{ url_for('visits.intake') }}"><span>+</span> Оформить талон</a>
+</section>
+
+<section class="stat-row">
+  <article class="stat">
+    <span class="stat-label">Найдено по фильтру</span>
+    <strong class="stat-value">{{ total }}</strong>
+    <span class="stat-note">записей в базе</span>
+  </article>
+  <article class="stat stat-ok">
+    <span class="stat-label">На этой странице</span>
+    <strong class="stat-value">{{ booked_here }}</strong>
+    <span class="stat-note">действительных</span>
+  </article>
+  <article class="stat stat-bad">
+    <span class="stat-label">Аннулировано</span>
+    <strong class="stat-value">{{ cancelled_here }}</strong>
+    <span class="stat-note">на этой странице</span>
+  </article>
+  <article class="stat stat-plain">
+    <span class="stat-label">Страница</span>
+    <strong class="stat-value">{{ page }}<small>/{{ pages }}</small></strong>
+    <span class="stat-note">{{ shown_from }}–{{ shown_to }} из {{ total }}</span>
+  </article>
+</section>
+
+<form class="filter-bar" method="get" action="{{ url_for('visits.journal') }}">
+  <label class="field">
+    <span>Состояние</span>
+    <select name="status">
+      <option value="" {% if not status %}selected{% endif %}>Любое</option>
+      <option value="booked" {% if status == 'booked' %}selected{% endif %}>Действителен</option>
+      <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Аннулирован</option>
+    </select>
+  </label>
+  <label class="field">
+    <span>Специалист</span>
+    <select name="specialist_id">
+      <option value="0">Все специалисты</option>
+      {% for medic in medics %}
+      <option value="{{ medic.id }}" {% if medic.id == medic_id %}selected{% endif %}>{{ medic.full_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>Начало периода</span>
+    <input type="date" name="date_from" value="{{ date_from }}">
+  </label>
+  <label class="field">
+    <span>Конец периода</span>
+    <input type="date" name="date_to" value="{{ date_to }}">
+  </label>
+  <label class="field field-narrow">
+    <span>На странице</span>
+    <select name="size">
+      {% for option in (10, 20, 50, 100) %}
+      <option value="{{ option }}" {% if size == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="button" type="submit">Применить</button>
+    <a class="button button-ghost" href="{{ url_for('visits.journal') }}">Сбросить</a>
+  </div>
+</form>
+
+<div class="table-wrap">
+  <table class="ledger">
+    <thead>
+      <tr>
+        <th>Талон</th>
+        <th>Пациент и услуга</th>
+        <th>Специалист</th>
+        <th>Приём</th>
+        <th>Состояние</th>
+        <th class="right">Стоимость</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td class="mono-id">#{{ '%05d'|format(row.id) }}</td>
+        <td>
+          <strong>{{ row.patient }}</strong>
+          <span class="sub">{{ row.title }}</span>
+        </td>
+        <td>
+          {{ row.full_name }}
+          <span class="sub">{{ row.field }} · каб. {{ row.office }}</span>
+        </td>
+        <td>
+          {{ row.starts_at|moscow('%d.%m.%Y') }}
+          <span class="sub">{{ row.starts_at|moscow('%H:%M') }} · {{ row.slot_minutes }} мин</span>
+        </td>
+        <td><span class="pill pill-{{ row.state }}">{{ status_titles[row.state] }}</span></td>
+        <td class="right price">{{ row.price_rub|rub }}</td>
+        <td class="right"><a class="row-link" href="{{ url_for('visits.card', visit_id=row.id) }}">Открыть →</a></td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7">
+          <div class="empty">
+            <strong>Под этот фильтр ничего не попало.</strong>
+            <span>Смягчите условия или сбросьте фильтр.</span>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Страницы журнала">
+  <div class="pager-info">Страница {{ page }} из {{ pages }}</div>
+  <div class="pager-links">
+    {% if page > 1 %}
+    <a class="button button-ghost" href="{{ url_for('visits.journal') }}?{% if filter_query %}{{ filter_query }}&{% endif %}size={{ size }}&page={{ page - 1 }}">← Назад</a>
+    {% endif %}
+    {% if page < pages %}
+    <a class="button button-ghost" href="{{ url_for('visits.journal') }}?{% if filter_query %}{{ filter_query }}&{% endif %}size={{ size }}&page={{ page + 1 }}">Вперёд →</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}
